@@ -1,3 +1,7 @@
+# ARCropolis 4.1.2
+
+Packaged the official ARCropolis 4.1.2 release and matching menu resources. Existing mod settings are preserved. File verification passed; in-game confirmation is pending.
+
 # December 3 build update
 
 - Added Potemkin in place of Commander Lucas / Masked Man, with 17 costumes.
