@@ -28,5 +28,5 @@ shutil.copytree(source / "LICENSES", eden / "LICENSES")
 shutil.copy2(root / "Data/Update.ps1", target / "Data/Update.ps1")
 shutil.copy2(root / "Update Ultimate+.cmd", target / "Update Ultimate+.cmd")
 
-for name in ("Play Ultimate+.cmd", "Data/Play.ps1", "Data/SmashContent.json"):
+for name in ("Play Ultimate+.cmd", "Reset Eden.cmd", "Shortcut Options.cmd", "Data/Play.ps1", "Data/ModSetup.ps1", "Data/CheckForUpdates.ps1", "Data/Reset.ps1", "Data/Shortcuts.ps1", "Data/UltimatePlusMetal.ico", "Data/SmashContent.json"):
     shutil.copy2(root / name, target / name)

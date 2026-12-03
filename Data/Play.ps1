@@ -91,34 +91,8 @@ function Test-ProdKeys($path) {
     return [bool](Select-String -LiteralPath $path -Pattern '^\s*header_key\s*=\s*[a-fA-F0-9]{64}\s*$' -Quiet)
 }
 function Ensure-PlayShortcut {
-    $root = Split-Path -Parent $PSScriptRoot
-    $shortcut = Join-Path $root 'Ultimate +.lnk'
-    if ([IO.File]::Exists($shortcut)) {
-        $shell = New-Object -ComObject WScript.Shell
-        foreach ($existing in @($shortcut, (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Ultimate +.lnk'))) {
-            if ([IO.File]::Exists($existing)) {
-                $link = $shell.CreateShortcut($existing)
-                $link.IconLocation = (Join-Path $PSScriptRoot 'UltimatePlusMetal.ico') + ',0'
-                $link.Save()
-            }
-        }
-        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)
-        return
-    }
-    $shell = New-Object -ComObject WScript.Shell
-    try {
-        $link = $shell.CreateShortcut($shortcut)
-        $link.TargetPath = Join-Path $root 'Play Ultimate+.cmd'
-        $link.WorkingDirectory = $root
-        $link.IconLocation = (Join-Path $PSScriptRoot 'UltimatePlusMetal.ico') + ',0'
-        $link.Description = 'Play Ultimate+'
-        $link.Save()
-        $answer = [Windows.Forms.MessageBox]::Show('Would you also like an Ultimate + shortcut on your desktop?', 'Ultimate+', [Windows.Forms.MessageBoxButtons]::YesNo, [Windows.Forms.MessageBoxIcon]::Question)
-        if ($answer -eq [Windows.Forms.DialogResult]::Yes) {
-            $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-            [IO.File]::Copy($shortcut, (Join-Path $desktop 'Ultimate +.lnk'), $true)
-        }
-    } finally {[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)}
+    . (Join-Path $PSScriptRoot 'Shortcuts.ps1')
+    Set-UltimateShortcuts -Root (Split-Path $PSScriptRoot)
 }
 function Play {
     if (![IO.File]::Exists($exe)) {throw 'Extract the complete Ultimate+ folder before running Play.'}
