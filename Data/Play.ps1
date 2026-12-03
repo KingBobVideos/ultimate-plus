@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ModSetup.ps1')
 Add-Type -AssemblyName System.Windows.Forms
 $eden = Join-Path $PSScriptRoot 'Eden'
 $userDir = Join-Path $eden 'user'
@@ -129,6 +130,7 @@ function Play {
             if (!$instance.WaitForExit(10000)) { throw "Eden process $($instance.Id) is still running." }
         }
     }
+    Set-UltimateModPaths -UserDir $userDir
     $keys = Join-Path $userDir 'keys'
     [void][IO.Directory]::CreateDirectory($keys)
     $prod = Join-Path $keys 'prod.keys'
