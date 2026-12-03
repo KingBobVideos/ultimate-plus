@@ -7,7 +7,7 @@ import sys
 
 revision, output = sys.argv[1:]
 records = subprocess.check_output(["git", "ls-tree", "-rz", revision, "--",
-    "Data", "README.md", "Update Ultimate+.cmd", "Play Ultimate+.cmd"])
+    "Data", "README.md", "Update Ultimate+.cmd", "Play Ultimate+.cmd", "Reset Eden.cmd"])
 files = {}
 for record in records.split(b"\0"):
     if record:
