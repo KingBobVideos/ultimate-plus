@@ -4,7 +4,13 @@ function Reset-EdenData {
     param([string]$Root)
     $Root = [IO.Path]::GetFullPath($Root).TrimEnd('\')
     $user = Join-Path $Root 'Data/Eden/user'
-    $relativePaths = @('config','cache','shader','log','crash_dumps','icons','play_time','tas','smash-game.txt','nand/user/save','nand/system/save')
+    # Keep the shipped modpack and load patches; reset every other Eden user entry.
+    $relativePaths = @()
+    if (Test-Path -LiteralPath $user) {
+        $relativePaths += @(Get-ChildItem -Force -LiteralPath $user | Where-Object {$_.Name -notin @('sdmc','load')} | ForEach-Object {$_.Name})
+    }
+    # These SD-card paths are runtime caches/logs, not shipped modpack resources.
+    $relativePaths += @('sdmc/Nintendo','sdmc/ultimate/arcropolis/cache','sdmc/ultimate/arcropolis/logs','sdmc/ultimate/arcropolis/conflicts.json')
     $paths = foreach ($relative in $relativePaths) {
         $path = [IO.Path]::GetFullPath((Join-Path $user $relative))
         if (!$path.StartsWith($user+'\',[StringComparison]::OrdinalIgnoreCase)) {throw 'Invalid reset path.'}
@@ -32,7 +38,7 @@ function Reset-EdenData {
 if ($MyInvocation.InvocationName -ne '.') {
     try {
         Add-Type -AssemblyName System.Windows.Forms
-        $answer=[Windows.Forms.MessageBox]::Show("Reset this Ultimate+ copy's Eden?`n`nThis clears ALL game saves and profiles in its bundled Eden, controller/settings configuration, caches and remembered game path. Files are moved to a dated backup.`n`nMods, keys, firmware, installed DLC and game files are kept. Other Eden installations are untouched. External save folders are untouched.`n`nContinue?",'Reset Ultimate+ Eden','YesNo','Warning','Button2')
+        $answer=[Windows.Forms.MessageBox]::Show("Reset this Ultimate+ copy's Eden?`n`nThis clears ALL user data in its bundled Eden: saves, profiles, settings, shaders/caches, remembered paths, keys, firmware and installed updates/DLC. Files are moved to a dated backup.`n`nOnly the modpack, its load patches and external game files are kept. You will need to provide keys and reinstall or locate game content afterward. Other Eden installations are untouched. External save folders are untouched.`n`nContinue?",'Reset Ultimate+ Eden','YesNo','Warning','Button2')
         if ($answer -ne 'Yes') {exit 0}
         $root=Split-Path $PSScriptRoot
         $eden=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'Eden'))+'\'

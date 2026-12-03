@@ -8,4 +8,4 @@ Play checks for updates before launch and asks whether to update now or play the
 
 **Already using the unpacked playtest?** Copy [Update Ultimate+.cmd](https://raw.githubusercontent.com/KingBobVideos/ultimate-plus/main/Update%20Ultimate%2B.cmd) into your existing Ultimate+ folder and [Update.ps1](https://raw.githubusercontent.com/KingBobVideos/ultimate-plus/main/Data/Update.ps1) into its Data folder, then run the command. GitHub Desktop clones can keep using Pull origin.
 
-To start fresh, run **Reset Eden.cmd**. It confirms first and backs up this copy's saves, profiles, settings and caches under **.ultimate-plus-reset-backups**. Mods, keys, firmware, installed DLC and external save folders are kept. Run Play again afterward to choose your game and restore your settings.
+To start fresh, run **Reset Eden.cmd**. It confirms first and backs up ALL bundled Eden user data under **.ultimate-plus-reset-backups**, including saves, profiles, settings, shaders, remembered paths, keys, firmware and installed updates/DLC. The modpack, load patches and external game/save folders are kept. Run Play again afterward to provide keys and locate game content as on a fresh setup.
