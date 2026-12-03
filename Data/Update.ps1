@@ -84,7 +84,7 @@ try {
         $base = '5be58f222e09e06f1b4999541f2fb0aeec7c81e6'
     }
     Write-Host 'Checking Ultimate+ for updates...'
-    $head = ((& curl.exe -fsSL --retry 3 "$indexUrl/latest.txt") -join "").Trim()
+    $head = ((& curl.exe -fsSL --retry 3 "$indexUrl/latest.txt?check=$([DateTime]::UtcNow.Ticks)") -join "").Trim()
     if ($LASTEXITCODE -ne 0 -or $head -notmatch "^[0-9a-f]{40}$") {throw "Could not read the latest Ultimate+ version."}
     if ($head -eq $base) { Write-Host 'Ultimate+ is up to date.'; return }
     foreach ($instance in Get-Process -Name 'eden','eden-cli' -ErrorAction SilentlyContinue) {

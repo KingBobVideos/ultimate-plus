@@ -13,7 +13,7 @@ function Confirm-LaunchUpdate {
     if (!$base) {$base='5be58f222e09e06f1b4999541f2fb0aeec7c81e6'}
     Write-Host 'Checking Ultimate+ for updates...'
     try {
-        $head = ((& curl.exe -fsSL --connect-timeout 3 --max-time 8 'https://raw.githubusercontent.com/KingBobVideos/ultimate-plus/update-index/latest.txt' 2>$null) -join '').Trim()
+        $head = ((& curl.exe -fsSL --connect-timeout 3 --max-time 8 "https://raw.githubusercontent.com/KingBobVideos/ultimate-plus/update-index/latest.txt?check=$([DateTime]::UtcNow.Ticks)" 2>$null) -join '').Trim()
     } catch {
         Write-Host 'Update check unavailable. Continuing with your installed version.'
         return 0
