@@ -11,3 +11,5 @@ Play checks for updates before launch and asks whether to update now or play the
 To start fresh, run **Reset Eden.cmd**. It confirms first and backs up ALL bundled Eden user data under **.ultimate-plus-reset-backups**, including saves, profiles, settings, shaders, remembered paths, keys, firmware and installed updates/DLC. The modpack, mod enable/disable choices, load patches and external game/save folders are kept. Required portable mod paths are rebuilt; Play also repairs these paths on launch. Run Play again afterward to provide keys and locate game content as on a fresh setup.
 
 Choose Desktop and/or Start menu in the shortcut dialog. Check **Don't show this message again** to hide the prompt on future launches. Run **Shortcut Options.cmd** to reopen the choices anytime. Skipping keeps the shortcut inside the Ultimate+ folder.
+
+If Smash hangs or crashes, run **Open Logs.cmd**. It opens the bundled Eden's log folder and selects **eden_log.txt** when available. Share that file after reproducing the problem; nothing is uploaded automatically.
