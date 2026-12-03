@@ -13,3 +13,5 @@ To start fresh, run **Reset Eden.cmd**. It confirms first and backs up ALL bundl
 Choose Desktop and/or Start menu in the shortcut dialog. Check **Don't show this message again** to hide the prompt on future launches. Run **Shortcut Options.cmd** to reopen the choices anytime. Skipping keeps the shortcut inside the Ultimate+ folder.
 
 If Smash hangs or crashes, run **Open Logs.cmd**. It opens the bundled Eden's log folder and selects **eden_log.txt** when available. Share that file after reproducing the problem; nothing is uploaded automatically.
+
+If a fresh profile shows only the stock roster, update and launch through **Play Ultimate+** again. Play repairs empty ARCropolis mod selections for the profiles on that PC; it does not replace saves or keys.
