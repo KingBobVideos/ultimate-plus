@@ -10,10 +10,10 @@ function New-ShortcutChoiceForm {
     $label=New-Object Windows.Forms.Label;$label.Text='Where would you like an Ultimate+ shortcut?';$label.SetBounds(20,18,370,32);$form.Controls.Add($label)
     $boxes=@{}
     $y=60
-    foreach($name in @('Taskbar','Desktop','Start menu')){
+    foreach($name in @('Desktop','Start menu')){
         $box=New-Object Windows.Forms.CheckBox;$box.Text=$name;$box.SetBounds(24,$y,350,26);$form.Controls.Add($box);$boxes[$name]=$box;$y+=32
     }
-    $hint=New-Object Windows.Forms.Label;$hint.Text='Taskbar opens the shortcut so you can choose Pin to taskbar in Windows.';$hint.SetBounds(24,160,360,40);$form.Controls.Add($hint)
+    $hide=New-Object Windows.Forms.CheckBox;$hide.Text='Don''t show this message again';$hide.SetBounds(24,155,360,28);$form.Controls.Add($hide);$boxes['DontShowAgain']=$hide
     $apply=New-Object Windows.Forms.Button;$apply.Text='Apply';$apply.SetBounds(205,220,85,30);$apply.DialogResult='OK';$form.Controls.Add($apply);$form.AcceptButton=$apply
     $skip=New-Object Windows.Forms.Button;$skip.Text='Skip';$skip.SetBounds(300,220,85,30);$skip.DialogResult='Ignore';$form.Controls.Add($skip);$form.CancelButton=$skip
     return @{Form=$form;Boxes=$boxes}
@@ -24,7 +24,7 @@ function Save-UltimateShortcut {
     $shell=New-Object -ComObject WScript.Shell
     try{
         $link=$shell.CreateShortcut($Path)
-        # Executable target lets Windows offer taskbar pinning for the shortcut.
+        # Keep launcher paths with spaces correctly quoted.
         $link.TargetPath=Join-Path $env:SystemRoot 'System32/cmd.exe'
         $link.Arguments='/d /c ""'+(Join-Path $Root 'Play Ultimate+.cmd')+'""'
         $link.WorkingDirectory=$Root;$link.IconLocation=(Join-Path $Root 'Data/UltimatePlusMetal.ico')+',0';$link.Description='Play Ultimate+';$link.Save()
@@ -37,10 +37,15 @@ function Set-UltimateShortcuts {
     $start=Join-Path ([Environment]::GetFolderPath('Programs')) 'Ultimate +.lnk'
     Save-UltimateShortcut $rootLink $Root
     foreach($path in @($desktop,$start)){if([IO.File]::Exists($path)){Save-UltimateShortcut $path $Root}}
-    $marker=Join-Path $Root '.ultimate-plus-update/shortcuts-v2.json'
-    if(!$Configure -and [IO.File]::Exists($marker)){return}
+    $marker=Join-Path $Root '.ultimate-plus-update/shortcuts-v3.json'
+    $dontShowAgain=$false
+    if([IO.File]::Exists($marker)){
+        try{$settings=Get-Content -Raw -LiteralPath $marker | ConvertFrom-Json;$dontShowAgain=($settings.DontShowAgain -eq $true)}catch{}
+    }
+    if(!$Configure -and $dontShowAgain){return}
     $ui=New-ShortcutChoiceForm
     try{
+        $ui.Boxes['DontShowAgain'].Checked=$dontShowAgain
         $ui.Boxes['Desktop'].Checked=[IO.File]::Exists($desktop)
         $ui.Boxes['Start menu'].Checked=[IO.File]::Exists($start)
         $result=$ui.Form.ShowDialog()
@@ -50,14 +55,10 @@ function Set-UltimateShortcuts {
             foreach($name in @('Desktop','Start menu')){
                 if($ui.Boxes[$name].Checked){$path=if($name -eq 'Desktop'){$desktop}else{$start};Save-UltimateShortcut $path $Root;$selected+=$name}
             }
-            if($ui.Boxes['Taskbar'].Checked){
-                $selected+='Taskbar instructions'
-                [void][Windows.Forms.MessageBox]::Show('In the folder that opens, right-click Ultimate + and choose Pin to taskbar. On Windows 11 you may need Show more options.','Pin Ultimate+ to taskbar')
-                Start-Process -FilePath explorer.exe -ArgumentList ('/select,"'+$rootLink+'"')
-            }
+
         }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($marker))
-        [IO.File]::WriteAllText($marker,(ConvertTo-Json -InputObject @{Selected=$selected;Version=2}))
+        [IO.File]::WriteAllText($marker,(ConvertTo-Json -InputObject @{Selected=$selected;Version=3;DontShowAgain=$ui.Boxes['DontShowAgain'].Checked}))
     }finally{$ui.Form.Dispose()}
 }
 if($MyInvocation.InvocationName -ne '.'){
