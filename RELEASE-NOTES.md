@@ -1,7 +1,7 @@
-# November 22 build update
+# December 3 build update
 
-Fixed missing effects/sound/expression script slots on Mario's custom possession-capture motion, three Waluigi ball motions, and four Bandana Dee charge/hold/walk motions. Original animation poses and visibility tracks are preserved.
+- Added Potemkin in place of Commander Lucas / Masked Man, with 17 costumes.
+- Added the shared Cuphead/Potemkin HUD so both custom meters can coexist.
+- Both X and Y now use the native Echo-switch input on the character-select screen. Battle controls are unchanged.
 
-Repeated capture tests, including timer expiry and taunt exits, no longer produced the invalid reads at 0x19/0x1A. Follow-up Waluigi and Dee testing also showed none of those reads. The separate low-address loading errors remain under investigation and were also observed with all added mods removed.
-
-All mod folders and stacked Echoes are enabled. No temporary diagnostic bypasses are included.
+These changes were tested in the Lab. Elephant Mario, his transformations, custom animations and hurtboxes remain Lab-only while development continues.
