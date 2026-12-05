@@ -5,15 +5,42 @@ $repo = 'KingBobVideos/ultimate-plus'
 $indexUrl = "https://raw.githubusercontent.com/$repo/update-index"
 $state = Join-Path $root '.ultimate-plus-update'
 [void][IO.Directory]::CreateDirectory($state)
+$script:updateLog = $null
+$script:progressClock = [Diagnostics.Stopwatch]::StartNew()
+$script:lastProgress = -2000
+$script:progressPhase = ''
+
+function Write-UpdateStatus([string]$Message) {
+    Write-Host $Message
+    if ($script:updateLog) {
+        if ([IO.File]::Exists($script:updateLog) -and (Get-Item -LiteralPath $script:updateLog).Length -gt 1048576) {
+            [IO.File]::Copy($script:updateLog,(Join-Path $state 'update.previous.log'),$true)
+            [IO.File]::WriteAllText($script:updateLog,'')
+        }
+        [IO.File]::AppendAllText($script:updateLog,([DateTime]::Now.ToString('s')+' '+$Message+[Environment]::NewLine))
+    }
+}
+
+function Show-UpdateProgress {
+    param([string]$Phase,[int]$Current,[int]$Total,[string]$Relative,[switch]$Force)
+    $now = $script:progressClock.ElapsedMilliseconds
+    if (!$Force -and $Phase -eq $script:progressPhase -and $Current -lt $Total -and ($now-$script:lastProgress) -lt 2000) {return}
+    $script:lastProgress = $now
+    $script:progressPhase = $Phase
+    $percent = [int][Math]::Floor(100.0*$Current/[Math]::Max(1,$Total))
+    Write-UpdateStatus ("{0}: {1:N0}/{2:N0} ({3}%)  {4}" -f $Phase,$Current,$Total,$percent,$Relative)
+}
 
 function Get-FileIndex($revision) {
     if ($revision -notmatch '^[0-9a-f]{40}$') {throw 'Invalid update revision.'}
     $file = Join-Path $state "$revision.json.gz"
     if (![IO.File]::Exists($file)) {
-        & curl.exe -fsSL --retry 3 -o "$file.part" "$indexUrl/$revision.json.gz"
+        Write-UpdateStatus "Downloading file list for $revision..."
+        & curl.exe -fsSL --connect-timeout 10 --max-time 180 --retry 2 --retry-max-time 300 -o "$file.part" "$indexUrl/$revision.json.gz"
         if ($LASTEXITCODE) {throw "Could not download the file list for $revision. Run the updater again."}
         [IO.File]::Move("$file.part",$file)
     }
+    Write-UpdateStatus "Reading file list for $revision..."
     try {
         $compressed = [IO.File]::OpenRead($file)
         try {
@@ -74,6 +101,10 @@ function Local-Path($relative) {
 $lock = $null
 try {
     $lock = [IO.File]::Open((Join-Path $state 'lock'),'OpenOrCreate','ReadWrite','None')
+    $script:updateLog = Join-Path $state 'update.log'
+    if ([IO.File]::Exists($script:updateLog)) {[IO.File]::Copy($script:updateLog,(Join-Path $state 'update.previous.log'),$true)}
+    [IO.File]::WriteAllText($script:updateLog,'')
+    Write-UpdateStatus "Update started. Log: $script:updateLog"
     $marker = Join-Path $state 'revision'
     $stamp = Join-Path $root 'installer/revision.txt'
     $base = if (Test-Path -LiteralPath $marker) { [IO.File]::ReadAllText($marker).Trim() }
@@ -83,31 +114,40 @@ try {
         # Earliest fully unpacked public build. Later changes are checked by content.
         $base = '5be58f222e09e06f1b4999541f2fb0aeec7c81e6'
     }
-    Write-Host 'Checking Ultimate+ for updates...'
-    $head = ((& curl.exe -fsSL --retry 3 "$indexUrl/latest.txt?check=$([DateTime]::UtcNow.Ticks)") -join "").Trim()
+    Write-UpdateStatus 'Checking Ultimate+ for updates...'
+    $head = ((& curl.exe -fsSL --connect-timeout 10 --max-time 30 --retry 2 --retry-max-time 90 "$indexUrl/latest.txt?check=$([DateTime]::UtcNow.Ticks)") -join "").Trim()
     if ($LASTEXITCODE -ne 0 -or $head -notmatch "^[0-9a-f]{40}$") {throw "Could not read the latest Ultimate+ version."}
-    if ($head -eq $base) { Write-Host 'Ultimate+ is up to date.'; return }
+    if ($head -eq $base) { Write-UpdateStatus 'Ultimate+ is up to date.'; return }
+    Write-UpdateStatus "Installed revision: $base; target revision: $head"
     foreach ($instance in Get-Process -Name 'eden','eden-cli' -ErrorAction SilentlyContinue) {
         if (!$instance.HasExited) {
-            Write-Host "Closing $($instance.ProcessName) (PID $($instance.Id))..."
+            Write-UpdateStatus "Closing $($instance.ProcessName) (PID $($instance.Id))..."
             try { $instance.Kill() } catch { if (!$instance.HasExited) { throw } }
             if (!$instance.WaitForExit(10000)) { throw "Eden process $($instance.Id) is still running." }
         }
     }
-    $changes = @(Find-Changes (Get-FileIndex $base) (Get-FileIndex $head))
+    $before = Get-FileIndex $base
+    $after = Get-FileIndex $head
+    Write-UpdateStatus 'Comparing installed and latest file lists...'
+    $changes = @(Find-Changes $before $after)
+    $removeCount = @($changes | Where-Object {!$_.New}).Count
+    Write-UpdateStatus ("Found {0:N0} file changes, including {1:N0} removals. Large cleanups can take several minutes." -f $changes.Count,$removeCount)
     $stage = Join-Path $state 'downloads'
     [void][IO.Directory]::CreateDirectory($stage)
     $backup = Join-Path $state ('backup-'+[guid]::NewGuid())
-    $pending = foreach ($change in $changes) {
+    $checked = 0
+    $pending = @(foreach ($change in $changes) {
+        $checked++
+        Show-UpdateProgress 'Checking files' $checked $changes.Count $change.Path
         $path = Local-Path $change.Path
         $current = Blob-Id $path
         if ($current -eq [string]$change.New) {continue}
         if ($change.New) {
             $cached = Join-Path $stage $change.New
             if ((Blob-Id $cached) -ne $change.New) {
-                Write-Host "Downloading $($change.Path)"
+                Write-UpdateStatus "Downloading $($change.Path)"
                 $encoded = (($change.Path.Split('/') | ForEach-Object {[Uri]::EscapeDataString($_)}) -join '/')
-                & curl.exe -fsSL --retry 3 -o "$cached.part" "https://raw.githubusercontent.com/$repo/$($head)/$encoded"
+                & curl.exe -fsSL --connect-timeout 10 --speed-time 60 --speed-limit 1024 --retry 2 --retry-max-time 300 -o "$cached.part" "https://raw.githubusercontent.com/$repo/$($head)/$encoded"
                 if ($LASTEXITCODE -ne 0 -or (Blob-Id "$cached.part") -ne $change.New) {throw "Could not verify $($change.Path). Run the updater again."}
                 [IO.File]::Copy("$cached.part",$cached,$true)
                 [IO.File]::Delete("$cached.part")
@@ -117,11 +157,15 @@ try {
             $copy = Join-Path $backup $change.Path
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
             [IO.File]::Copy($path,$copy)
-            Write-Host "Saved your edited file under $backup"
+            Write-UpdateStatus "Saved your edited file under $backup"
         }
         $change
-    }
+    })
+    Write-UpdateStatus ("File check finished. Applying {0:N0} remaining changes..." -f $pending.Count)
+    $applied = 0
     foreach ($change in $pending) {
+        $applied++
+        Show-UpdateProgress 'Applying changes' $applied $pending.Count $change.Path
         $path = Local-Path $change.Path
         if ($change.New) {
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
@@ -131,8 +175,10 @@ try {
     [IO.File]::WriteAllText("$marker.new",$head)
     if ([IO.File]::Exists($marker)) {[IO.File]::Replace("$marker.new",$marker,"$marker.previous")} else {[IO.File]::Move("$marker.new",$marker)}
     foreach ($change in $pending) {if ($change.New) {[IO.File]::Delete((Join-Path $stage $change.New))}}
-    Write-Host "Ultimate+ is up to date. Applied $(@($pending | Where-Object {$_}).Count) file changes."
+    Write-UpdateStatus ("Ultimate+ is up to date. Applied {0:N0} file changes in {1:N0} seconds." -f $pending.Count,$script:progressClock.Elapsed.TotalSeconds)
 } catch {
-    Write-Host "Update stopped: $($_.Exception.Message)"
+    $updateFailure = "Update stopped: $($_.Exception.Message)"
+    try {Write-UpdateStatus $updateFailure} catch {Write-Host $updateFailure}
+    if ($script:updateLog) {Write-Host "Details: $script:updateLog"}
     exit 1
 } finally {if ($lock) {$lock.Dispose()}}

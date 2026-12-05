@@ -1,3 +1,9 @@
+# Updater progress and diagnostics
+
+The updater now shows file-check and apply progress with counts and the current path, reports downloads separately, and keeps a bounded local update log plus the previous run. Network connections and stalled downloads have time limits so failures can be reported and retried. Verified downloads and already-applied file changes are reused on retry.
+
+Tested under Windows PowerShell with temporary installations: downloads, copy/delete, edited-file backups, retries after partial application, network failure, invalid paths, concurrent updater locking and corrupt cached indexes. A quiet updater on another PC was reported; its exact cause is not yet established.
+
 # December 5 packaging and stability update
 
 - Replaced identical costume animations, models and textures with ARCropolis sharing while preserving their resource paths. Removed more than 42,000 duplicate or unused files, totaling roughly 4 GB of physical assets before configuration overhead. Loading-time improvement has not been measured.
