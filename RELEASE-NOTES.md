@@ -1,3 +1,12 @@
+# December 5 packaging and stability update
+
+- Replaced identical costume animations, models and textures with ARCropolis sharing while preserving their resource paths. Removed more than 42,000 duplicate or unused files, totaling roughly 4 GB of physical assets before configuration overhead. Loading-time improvement has not been measured.
+- Fixed King Mario's loading crash by disabling his custom effect bank. His model and cape physics remain active, using Mario's normal effects.
+- Made detailed companion-plugin diagnostics opt-in and added Waluigi match-exit state cleanup.
+- Removed conflicting Waluigi alternate-costume up-tilt sharing entries and unused Knuckles/Potemkin packaging leftovers.
+
+The Lab received sampled costume/special tests, including Conker alternate costumes and the King Mario effect-bank isolation. The user approved publication after further testing; this is not an exhaustive test of every move, costume, item or matchup. Existing installations receive file removals through Update Ultimate+. Saves, controller settings and game paths are preserved. Elephant Mario development remains Lab-only.
+
 # ARCropolis 4.1.3
 
 Packaged the complete official 4.1.3 release, which fixes configuration creation for a new user. The launcher retains the general per-account mod-loading repair and now seeds settings with version 4.1.3. Existing mod selections are preserved. Lab boot and the full unlocked/custom character roster were confirmed with 4.1.3.

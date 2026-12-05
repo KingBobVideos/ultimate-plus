@@ -3925,6 +3925,42 @@
       "camera/fighter/koopa/c37/j02win3.nuanmb",
       "camera/fighter/koopa/c38/j02win3.nuanmb",
       "camera/fighter/koopa/c39/j02win3.nuanmb"
+    ],
+    "fighter/koopa/motion/body/c32/j02win2.nuanmb": [
+      "fighter/koopa/motion/body/c33/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c34/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c35/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c36/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c37/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c38/j02win2.nuanmb",
+      "fighter/koopa/motion/body/c39/j02win2.nuanmb"
+    ],
+    "fighter/koopa/motion/body/c32/j02win2wait.nuanmb": [
+      "fighter/koopa/motion/body/c33/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c34/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c35/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c36/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c37/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c38/j02win2wait.nuanmb",
+      "fighter/koopa/motion/body/c39/j02win2wait.nuanmb"
+    ],
+    "fighter/koopa/motion/body/c32/j02win3.nuanmb": [
+      "fighter/koopa/motion/body/c33/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c34/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c35/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c36/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c37/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c38/j02win3.nuanmb",
+      "fighter/koopa/motion/body/c39/j02win3.nuanmb"
+    ],
+    "fighter/koopa/motion/body/c32/j02win3wait.nuanmb": [
+      "fighter/koopa/motion/body/c33/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c34/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c35/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c36/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c37/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c38/j02win3wait.nuanmb",
+      "fighter/koopa/motion/body/c39/j02win3wait.nuanmb"
     ]
   },
   "new-dir-files": {
